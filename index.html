@@ -208,6 +208,32 @@
         background: var(--chip-bg);
       }
 
+      /* ---------- Sound toggles ---------- */
+      .sound-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .sound-row button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font: inherit;
+        font-size: 17px;
+        font-weight: 700;
+        padding: 13px 6px;
+        border-radius: 14px;
+        border: 2px solid var(--panel-line);
+        background: transparent;
+        color: var(--ink-soft);
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+      .sound-row button svg { width: 20px; height: 20px; flex: none; }
+      .sound-row button.on {
+        background: var(--btn-bg);
+        color: var(--btn-ink);
+        border-color: transparent;
+      }
+      .sound-row button:active { transform: translateY(1px); }
+
       /* ---------- Mode / difficulty ---------- */
       .mode-box { display: flex; flex-direction: column; gap: 10px; }
       .seg {
@@ -343,6 +369,17 @@
         </div>
         <p class="hint"><kbd>Ctrl</kbd>+<kbd>Z</kbd> 로도 한 수씩 되돌릴 수 있습니다</p>
 
+        <div class="sound-row">
+          <button type="button" id="sfxBtn" class="on" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+            <span id="sfxLabel">효과음 켜짐</span>
+          </button>
+          <button type="button" id="bgmBtn" class="on" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <span id="bgmLabel">배경음악 켜짐</span>
+          </button>
+        </div>
+
         <div class="moves-head">
           <h2>기보</h2>
           <span id="moveTotal">0수</span>
@@ -384,6 +421,10 @@
         var diffRow = document.getElementById("diffRow");
         var diffBtns = diffRow.querySelectorAll("[data-diff]");
         var modeNote = document.getElementById("modeNote");
+        var sfxBtn = document.getElementById("sfxBtn");
+        var bgmBtn = document.getElementById("bgmBtn");
+        var sfxLabel = document.getElementById("sfxLabel");
+        var bgmLabel = document.getElementById("bgmLabel");
 
         var board, moves, current, winner, winLine, isDraw, hover;
         var mode = "pvp"; // "pvp" | "cpu" (사람=흑, 컴퓨터=백)
@@ -434,6 +475,7 @@
 
         function placeStone(x, y) {
           if (gameOver() || board[idx(x, y)] !== 0) return;
+          var placed = current;
           board[idx(x, y)] = current;
           moves.push({ x: x, y: y, color: current });
           hover = null;
@@ -447,6 +489,9 @@
             current = current === BLACK ? WHITE : BLACK;
           }
           update();
+          playStone(placed);
+          if (winner !== 0) playWin();
+          else if (isDraw) playDraw();
           maybeAiMove();
         }
 
@@ -474,6 +519,178 @@
           hover = null;
           update();
         }
+
+        /* ---------- Sound (WebAudio, no audio files) ---------- */
+        var sfxOn = true;
+        var bgmOn = true;
+        var audioCtx = null, sfxGain = null, bgmGain = null, noiseBuf = null;
+
+        function ensureAudio() {
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            audioCtx = new AC();
+            sfxGain = audioCtx.createGain();
+            sfxGain.gain.value = 1;
+            sfxGain.connect(audioCtx.destination);
+            bgmGain = audioCtx.createGain();
+            bgmGain.gain.value = 0;
+            bgmGain.connect(audioCtx.destination);
+            var len = Math.floor(audioCtx.sampleRate * 0.5);
+            noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+            var data = noiseBuf.getChannelData(0);
+            for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          return audioCtx;
+        }
+
+        function midiFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+        function tone(dest, type, freq, start, dur, peak, freqEnd) {
+          var osc = audioCtx.createOscillator();
+          var g = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, start);
+          if (freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, start + dur);
+          g.gain.setValueAtTime(0.0001, start);
+          g.gain.exponentialRampToValueAtTime(peak, start + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+          osc.connect(g);
+          g.connect(dest);
+          osc.start(start);
+          osc.stop(start + dur + 0.02);
+        }
+
+        function noiseHit(dest, start, dur, peak, filterType, filterFreq) {
+          var src = audioCtx.createBufferSource();
+          src.buffer = noiseBuf;
+          src.loop = true;
+          var filter = audioCtx.createBiquadFilter();
+          filter.type = filterType;
+          filter.frequency.value = filterFreq;
+          var g = audioCtx.createGain();
+          g.gain.setValueAtTime(peak, start);
+          g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+          src.connect(filter);
+          filter.connect(g);
+          g.connect(dest);
+          src.start(start);
+          src.stop(start + dur + 0.02);
+        }
+
+        // 돌 놓는 "착" 소리: 짧은 노크 + 클릭 노이즈. 흑이 백보다 살짝 낮다.
+        function playStone(color) {
+          if (!sfxOn || !ensureAudio()) return;
+          var t = audioCtx.currentTime;
+          var f0 = color === BLACK ? 640 : 800;
+          tone(sfxGain, "sine", f0, t, 0.09, 0.55, f0 * 0.42);
+          tone(sfxGain, "triangle", f0 * 2.1, t, 0.04, 0.18, f0 * 1.2);
+          noiseHit(sfxGain, t, 0.035, 0.4, "bandpass", 2600);
+        }
+
+        // 승리 팡파레: 도-미-솔-도 아르페지오 + 마지막 화음
+        function playWin() {
+          if (!sfxOn || !ensureAudio()) return;
+          var t = audioCtx.currentTime + 0.22;
+          var notes = [72, 76, 79, 84];
+          for (var i = 0; i < notes.length; i++) {
+            tone(sfxGain, "square", midiFreq(notes[i]), t + i * 0.11, 0.32, 0.13);
+            tone(sfxGain, "triangle", midiFreq(notes[i] - 12), t + i * 0.11, 0.32, 0.1);
+          }
+          var end = t + notes.length * 0.11;
+          [72, 76, 79, 84].forEach(function (m) {
+            tone(sfxGain, "square", midiFreq(m), end, 0.75, 0.09);
+          });
+          tone(sfxGain, "triangle", midiFreq(48), end, 0.75, 0.16);
+        }
+
+        function playDraw() {
+          if (!sfxOn || !ensureAudio()) return;
+          var t = audioCtx.currentTime + 0.22;
+          tone(sfxGain, "triangle", midiFreq(69), t, 0.3, 0.16);
+          tone(sfxGain, "triangle", midiFreq(64), t + 0.18, 0.45, 0.16);
+        }
+
+        /* 배경음악: 8비트 칩튠 루프 (C-Am-F-G, 32스텝 = 4마디) */
+        var BGM_STEP = 60 / 138 / 2; // 138BPM 8분음표
+        var BGM_MELODY = [
+          76, 0, 79, 0, 84, 0, 79, 81,
+          81, 0, 79, 76, 74, 0, 72, 74,
+          77, 0, 81, 0, 84, 81, 79, 77,
+          79, 0, 74, 71, 74, 0, 79, 0
+        ];
+        var BGM_ROOTS = [48, 45, 41, 43]; // 마디별 베이스 루트 (C3 A2 F2 G2)
+        var bgmTimer = null, bgmStep = 0, bgmNextTime = 0;
+
+        function scheduleBgmStep(step, t) {
+          var mel = BGM_MELODY[step];
+          if (mel) tone(bgmGain, "square", midiFreq(mel), t, BGM_STEP * 0.92, 0.085);
+          var root = BGM_ROOTS[Math.floor(step / 8)];
+          var bassOff = [0, 7, 12, 7][step % 4];
+          tone(bgmGain, "triangle", midiFreq(root + bassOff), t, BGM_STEP * 0.95, 0.15);
+          if (step % 2 === 1) noiseHit(bgmGain, t, 0.03, 0.035, "highpass", 6500);
+          if (step % 4 === 0) tone(bgmGain, "sine", 130, t, 0.09, 0.14, 52);
+        }
+
+        function bgmTick() {
+          if (bgmNextTime < audioCtx.currentTime) bgmNextTime = audioCtx.currentTime + 0.05;
+          while (bgmNextTime < audioCtx.currentTime + 0.14) {
+            scheduleBgmStep(bgmStep, bgmNextTime);
+            bgmStep = (bgmStep + 1) % 32;
+            bgmNextTime += BGM_STEP;
+          }
+        }
+
+        function startBgm() {
+          if (!ensureAudio() || bgmTimer !== null) return;
+          var t = audioCtx.currentTime;
+          bgmGain.gain.cancelScheduledValues(t);
+          bgmGain.gain.setValueAtTime(bgmGain.gain.value, t);
+          bgmGain.gain.linearRampToValueAtTime(0.85, t + 0.7);
+          bgmStep = 0;
+          bgmNextTime = t + 0.06;
+          bgmTimer = setInterval(bgmTick, 25);
+          bgmTick();
+        }
+
+        function stopBgm() {
+          if (bgmTimer !== null) { clearInterval(bgmTimer); bgmTimer = null; }
+          if (!audioCtx) return;
+          var t = audioCtx.currentTime;
+          bgmGain.gain.cancelScheduledValues(t);
+          bgmGain.gain.setValueAtTime(bgmGain.gain.value, t);
+          bgmGain.gain.linearRampToValueAtTime(0.0001, t + 0.18);
+        }
+
+        function syncSoundUi() {
+          sfxBtn.classList.toggle("on", sfxOn);
+          sfxBtn.setAttribute("aria-pressed", sfxOn ? "true" : "false");
+          sfxLabel.textContent = sfxOn ? "효과음 켜짐" : "효과음 꺼짐";
+          bgmBtn.classList.toggle("on", bgmOn);
+          bgmBtn.setAttribute("aria-pressed", bgmOn ? "true" : "false");
+          bgmLabel.textContent = bgmOn ? "배경음악 켜짐" : "배경음악 꺼짐";
+        }
+
+        sfxBtn.addEventListener("click", function () {
+          sfxOn = !sfxOn;
+          syncSoundUi();
+          if (sfxOn) playStone(BLACK); // 켰다는 확인음
+        });
+        bgmBtn.addEventListener("click", function () {
+          bgmOn = !bgmOn;
+          syncSoundUi();
+          if (bgmOn) startBgm(); else stopBgm();
+        });
+        syncSoundUi();
+
+        // 브라우저 정책상 첫 터치/클릭 이후에만 소리를 낼 수 있다.
+        // 배경음악 버튼 자체를 누른 경우는 그 버튼의 토글이 처리한다.
+        document.addEventListener("pointerdown", function (e) {
+          if (e.target && e.target.closest && e.target.closest("#bgmBtn")) return;
+          ensureAudio();
+          if (bgmOn) startBgm();
+        });
 
         /* ---------- Drawing ---------- */
         function geometry(size) {
