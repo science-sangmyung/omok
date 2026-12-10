@@ -29,7 +29,7 @@
         --btn-bg: #22302a;
         --btn-bg-hover: #2e4038;
         --chip-bg: #e7ede6;
-        --board: min(calc(100dvh - 76px), calc(100vw - 420px), 1180px);
+        --board: min(calc(100dvh - 40px), calc(100vw - 412px));
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -62,16 +62,16 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 26px;
-        padding: 18px 22px;
+        gap: 18px;
+        padding: 10px 14px;
       }
 
       /* ---------- Board ---------- */
       .board-wrap {
         position: relative;
         flex: none;
-        padding: 14px;
-        border-radius: 20px;
+        padding: 10px;
+        border-radius: 18px;
         background: linear-gradient(145deg, #7a4e26 0%, #5d3a1a 55%, #4a2d13 100%);
         box-shadow:
           0 30px 60px rgba(10, 18, 13, 0.35),
@@ -95,7 +95,7 @@
         display: flex;
         align-items: center;
         gap: 14px;
-        padding: 12px 14px 12px 24px;
+        padding: 14px 16px 14px 28px;
         border-radius: 999px;
         background: rgba(22, 28, 24, 0.92);
         color: #f5f2ea;
@@ -105,16 +105,16 @@
       .win-pill[hidden] { display: none; }
       .win-pill .win-text {
         font-family: "Noto Serif KR", serif;
-        font-size: 26px;
+        font-size: 32px;
         font-weight: 900;
         letter-spacing: 0.02em;
       }
       .win-pill button {
         border: 0;
         border-radius: 999px;
-        padding: 10px 20px;
+        padding: 13px 24px;
         font: inherit;
-        font-size: 16px;
+        font-size: 19px;
         font-weight: 700;
         background: var(--accent);
         color: #fff;
@@ -125,12 +125,12 @@
       /* ---------- Side panel ---------- */
       .panel {
         flex: none;
-        width: 320px;
-        height: calc(var(--board) + 28px);
+        width: 360px;
+        height: calc(var(--board) + 20px);
         display: flex;
         flex-direction: column;
-        gap: 16px;
-        padding: 24px 22px;
+        gap: 18px;
+        padding: 26px 24px;
         border-radius: 20px;
         background: var(--panel);
         border: 1px solid var(--panel-line);
@@ -139,8 +139,8 @@
       .status { display: flex; align-items: center; gap: 16px; }
       .turn-stone {
         flex: none;
-        width: 54px;
-        height: 54px;
+        width: 62px;
+        height: 62px;
         border-radius: 50%;
         box-shadow: 0 5px 12px rgba(0, 0, 0, 0.35), inset 0 -4px 8px rgba(0, 0, 0, 0.25);
       }
@@ -152,37 +152,37 @@
       .status h1 {
         margin: 0;
         font-family: "Noto Serif KR", serif;
-        font-size: 34px;
+        font-size: 42px;
         font-weight: 900;
         line-height: 1.15;
         letter-spacing: -0.01em;
       }
-      .status p { margin: 5px 0 0; font-size: 15px; color: var(--ink-soft); }
+      .status p { margin: 6px 0 0; font-size: 17px; color: var(--ink-soft); }
 
       .players { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
       .player {
         display: flex;
         align-items: center;
         gap: 10px;
-        padding: 12px 14px;
+        padding: 15px 16px;
         border-radius: 14px;
         background: var(--chip-bg);
         border: 2px solid transparent;
         transition: border-color 0.15s ease;
       }
       .player.active { border-color: var(--accent); }
-      .player .dot { width: 24px; height: 24px; border-radius: 50%; flex: none; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+      .player .dot { width: 28px; height: 28px; border-radius: 50%; flex: none; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
       .player .dot.black { background: radial-gradient(circle at 34% 30%, #5a5a64, #101014 70%); }
       .player .dot.white { background: radial-gradient(circle at 34% 30%, #ffffff, #ccd1d7 75%); }
-      .player .name { font-size: 15px; font-weight: 700; white-space: nowrap; }
-      .player .count { margin-left: auto; font-size: 15px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+      .player .name { font-size: 17px; font-weight: 700; white-space: nowrap; }
+      .player .count { margin-left: auto; font-size: 17px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 
       .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
       .actions button {
         font: inherit;
-        font-size: 18px;
+        font-size: 21px;
         font-weight: 700;
-        padding: 16px 10px;
+        padding: 19px 10px;
         border-radius: 14px;
         cursor: pointer;
         transition: background 0.15s ease, opacity 0.15s ease, transform 0.05s ease;
@@ -197,7 +197,7 @@
         border: 2px solid var(--panel-line);
       }
       #restartBtn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-      .hint { margin: -6px 0 0; font-size: 13px; color: var(--ink-soft); text-align: center; }
+      .hint { margin: -6px 0 0; font-size: 14px; color: var(--ink-soft); text-align: center; }
       kbd {
         font-family: inherit;
         font-size: 12px;
@@ -221,9 +221,9 @@
       }
       .seg button {
         font: inherit;
-        font-size: 16px;
+        font-size: 19px;
         font-weight: 700;
-        padding: 11px 6px;
+        padding: 14px 6px;
         border: 0;
         border-radius: 10px;
         background: transparent;
@@ -234,11 +234,11 @@
       .seg button.active { background: var(--btn-bg); color: var(--btn-ink); }
       .seg button:disabled { cursor: default; }
       .diff-row { display: flex; align-items: center; gap: 12px; transition: opacity 0.15s ease; }
-      .diff-row > span { font-size: 15px; font-weight: 700; flex: none; }
+      .diff-row > span { font-size: 17px; font-weight: 700; flex: none; }
       .diff-row .seg { flex: 1; }
-      .diff-row .seg button { font-size: 15px; padding: 9px 6px; }
+      .diff-row .seg button { font-size: 18px; padding: 11px 6px; }
       .diff-row.off { opacity: 0.38; }
-      .mode-note { margin: 0; font-size: 13px; color: var(--ink-soft); text-align: center; }
+      .mode-note { margin: 0; font-size: 15px; color: var(--ink-soft); text-align: center; }
 
       .moves-head {
         display: flex;
@@ -247,8 +247,8 @@
         border-top: 1px solid var(--panel-line);
         padding-top: 16px;
       }
-      .moves-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
-      .moves-head span { font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+      .moves-head h2 { margin: 0; font-size: 19px; font-weight: 700; }
+      .moves-head span { font-size: 15px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
       .moves {
         flex: 1;
         min-height: 0;
@@ -266,25 +266,25 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        font-size: 15px;
-        padding: 5px 8px;
+        font-size: 17px;
+        padding: 6px 8px;
         border-radius: 8px;
         font-variant-numeric: tabular-nums;
       }
       .moves li:last-child { background: var(--chip-bg); font-weight: 700; }
-      .moves .no { color: var(--ink-soft); font-size: 13px; width: 26px; text-align: right; }
-      .moves .dot { width: 15px; height: 15px; border-radius: 50%; flex: none; box-shadow: 0 1px 3px rgba(0,0,0,0.35); }
+      .moves .no { color: var(--ink-soft); font-size: 15px; width: 30px; text-align: right; }
+      .moves .dot { width: 18px; height: 18px; border-radius: 50%; flex: none; box-shadow: 0 1px 3px rgba(0,0,0,0.35); }
       .moves .dot.black { background: radial-gradient(circle at 34% 30%, #5a5a64, #101014 70%); }
       .moves .dot.white { background: radial-gradient(circle at 34% 30%, #ffffff, #ccd1d7 75%); }
-      .moves-empty { grid-column: 1 / -1; color: var(--ink-soft); font-size: 14px; padding: 6px 8px; }
+      .moves-empty { grid-column: 1 / -1; color: var(--ink-soft); font-size: 16px; padding: 6px 8px; }
 
       /* ---------- Narrow screens: stack ---------- */
       @media (max-width: 920px) {
-        :root { --board: min(calc(100vw - 56px), calc(100dvh - 340px), 640px); }
-        main { flex-direction: column; gap: 16px; padding: 14px 14px 20px; justify-content: flex-start; }
-        .panel { width: min(100%, calc(var(--board) + 28px)); height: auto; padding: 20px; }
+        :root { --board: min(calc(100vw - 36px), 760px); }
+        main { flex-direction: column; gap: 14px; padding: 8px 8px 20px; justify-content: flex-start; }
+        .panel { width: min(100%, calc(var(--board) + 20px)); height: auto; padding: 20px; }
         .moves { max-height: 110px; flex: none; }
-        .status h1 { font-size: 28px; }
+        .status h1 { font-size: 34px; }
         .win-pill .win-text { font-size: 21px; }
       }
     </style>
@@ -292,7 +292,7 @@
   <body>
     <main>
       <div class="board-wrap">
-        <canvas id="board" role="img" aria-label="32×32 오목판. 흑의 차례입니다."></canvas>
+        <canvas id="board" role="img" aria-label="24×24 오목판. 흑의 차례입니다."></canvas>
         <div class="win-pill" id="winPill" hidden>
           <span class="win-text" id="winText">흑 승리!</span>
           <button type="button" id="winRestartBtn">다시 시작</button>
@@ -356,7 +356,7 @@
     <script>
       (function () {
         "use strict";
-        var N = 32;
+        var N = 24;
         var BLACK = 1, WHITE = 2;
         var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         var DIFF_NAMES = { easy: "하", normal: "중", hard: "상" };
@@ -477,14 +477,14 @@
 
         /* ---------- Drawing ---------- */
         function geometry(size) {
-          var margin = size * 0.04;
+          var margin = size * 0.046;
           var step = (size - margin * 2) / (N - 1);
           return { margin: margin, step: step };
         }
         function px(g, i) { return g.margin + g.step * i; }
 
         function drawStone(g, x, y, color, alpha) {
-          var cx = px(g, x), cy = px(g, y), r = g.step * 0.46;
+          var cx = px(g, x), cy = px(g, y), r = g.step * 0.475;
           ctx.save();
           ctx.globalAlpha = alpha;
           ctx.beginPath();
@@ -543,7 +543,7 @@
 
           // Grid
           ctx.strokeStyle = "rgba(62, 40, 16, 0.88)";
-          ctx.lineWidth = Math.max(1, size / 760);
+          ctx.lineWidth = Math.max(1.4, size / 620);
           ctx.beginPath();
           for (var k = 0; k < N; k++) {
             ctx.moveTo(px(g, k), px(g, 0));
@@ -553,25 +553,25 @@
           }
           ctx.stroke();
           ctx.strokeStyle = "rgba(62, 40, 16, 0.95)";
-          ctx.lineWidth = Math.max(2, size / 380);
+          ctx.lineWidth = Math.max(2.6, size / 320);
           ctx.strokeRect(px(g, 0), px(g, 0), g.step * (N - 1), g.step * (N - 1));
 
           // Star points
           ctx.fillStyle = "rgba(62, 40, 16, 0.9)";
-          [3, 11, 20, 28].forEach(function (sx) {
-            [3, 11, 20, 28].forEach(function (sy) {
+          [3, 8, 15, 20].forEach(function (sx) {
+            [3, 8, 15, 20].forEach(function (sy) {
               ctx.beginPath();
-              ctx.arc(px(g, sx), px(g, sy), Math.max(2.5, g.step * 0.085), 0, Math.PI * 2);
+              ctx.arc(px(g, sx), px(g, sy), Math.max(3.5, g.step * 0.1), 0, Math.PI * 2);
               ctx.fill();
             });
           });
 
           // Coordinates
           ctx.fillStyle = "rgba(84, 54, 20, 0.85)";
-          ctx.font = "600 " + Math.max(8, Math.min(13, g.step * 0.36)) + "px 'Noto Sans KR', sans-serif";
+          ctx.font = "700 " + Math.max(10, Math.min(18, g.step * 0.44)) + "px 'Noto Sans KR', sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          var labelEvery = g.step >= 20 ? 1 : g.step >= 13 ? 2 : 4;
+          var labelEvery = g.step >= 17 ? 1 : g.step >= 11 ? 2 : 4;
           for (var c = 0; c < N; c++) {
             if (c % labelEvery !== 0) continue;
             ctx.fillText(colLabel(c), px(g, c), g.margin * 0.46);
@@ -697,7 +697,7 @@
 
           canvas.setAttribute(
             "aria-label",
-            "32×32 오목판. " + statusTitle.textContent + ". 지금까지 " + moves.length + "수 두었습니다."
+            "24×24 오목판. " + statusTitle.textContent + ". 지금까지 " + moves.length + "수 두었습니다."
           );
           draw();
         }
@@ -743,7 +743,7 @@
 
         // 돌 주변 2칸 안의 빈 교차점만 후보로 본다.
         function candidates() {
-          if (moves.length === 0) return [{ x: 15, y: 15 }];
+          if (moves.length === 0) return [{ x: 11, y: 11 }];
           var seen = new Array(N * N).fill(false);
           var list = [];
           for (var m = 0; m < moves.length; m++) {
